@@ -134,28 +134,8 @@ table.heat td.z{color:transparent}
 .stack{display:flex;height:28px;max-width:640px;border:1px solid var(--line)}
 .stack button{border:0;padding:0;cursor:pointer;min-width:3px}
 .stack button:hover,.stack button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px}
-.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:0}
 .legend span b{font-family:var(--mono);font-weight:500}
 .sub3{font-size:14px;font-weight:600;margin:4px 0 8px;color:var(--muted)}
-.hexmap{width:100%;max-width:400px;height:auto;flex:0 1 400px}
-.hexmap polygon{stroke:var(--bg);stroke-width:3}
-.hexmap .off polygon{stroke:var(--line);stroke-width:1}
-.hexmap .hx[role=button]{cursor:pointer}
-.hexmap .hx[role=button]:hover polygon,.hexmap .hx:focus-visible polygon{stroke:var(--accent);stroke-width:3}
-.hexmap .hx:focus{outline:none}
-.hexmap text{text-anchor:middle;fill:var(--fg);font-size:12px;pointer-events:none}
-.hexmap .hv{font-family:var(--mono);font-size:14px;font-weight:600}
-.hexmap .zero{fill:var(--muted);font-weight:400}
-.hexmap .off .hn{fill:var(--muted)}
-.hexmap .dk{fill:#fff}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,78px));gap:4px;margin:4px 0 8px}
-.tiles button,.tiles span{aspect-ratio:1/1;max-width:100%;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:12px;color:var(--fg);display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.2;padding:2px;text-align:center;overflow:hidden}
-.tiles button{cursor:pointer}
-.tiles button:hover,.tiles button:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
-.tiles b{font-family:var(--mono);font-size:15px;font-weight:600}
-.tiles .dark{color:#fff}
-.tiles .blank{visibility:hidden}
 .mapside{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .mapside .other{font-size:13px;color:var(--muted)}
 .mapside .other div{margin:2px 0}
@@ -269,7 +249,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;font-si
   <div class="bars" id="st-org"></div>
   <h2><span class="l-ko">규모</span><span class="l-en">Size</span></h2><p class="vizhelp l-ko">참가 인원이 있는 행동만 셉니다(성명·서명·고소 등 제외).</p><p class="vizhelp l-en">Actions with participants only (statements, petitions, legal complaints etc. excluded).</p><div class="bars" id="st-size"></div>
   <h2><span class="l-ko">행동 유형별</span><span class="l-en">By action type</span></h2><div class="bars" id="st-action"></div>
-  <h2><span class="l-ko">의제별</span><span class="l-en">By issue (primary)</span></h2><div class="bars" id="st-issue"></div>
+  <h2><span class="l-ko">의제별 (주 의제)</span><span class="l-en">By issue (primary)</span></h2><div class="bars" id="st-issue"></div>
   <h2><span class="l-ko">행위자 유형별</span><span class="l-en">By actor type (lead organizer)</span></h2><div class="bars" id="st-actor"></div>
 </div>
 </section>
@@ -288,6 +268,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;font-si
   <tr><td>대결적</td><td>10 농성·점거·방해 · 14 분신·자해 · 15 불매·거부</td></tr>
   <tr><td>폭력적</td><td>11 물리적 충돌·파괴</td></tr>
   <tr><td>내부 동원·학습</td><td>12 세미나·토론회·포럼·강연</td></tr></table></div>
+  <p>첫 화면의 '거리 행동'은 06 항의방문, 07 집회·행진, 08 1인시위, 09 단식·삭발·혈서, 10 농성·점거·방해, 11 물리적 충돌·파괴를 주행동으로 한 사건입니다.</p>
   <h2>의제 구분 (11개 코드, 사건당 최대 3개)</h2>
   <div class="tablewrap"><table><tr><th>코드</th><th>의제</th><th>예</th></tr>
   <tr><td>ISS-01</td><td>부정선거</td><td>사전투표 폐지·당일 투표 수개표 요구, 선관위 서버·투표지 검증, 선거 특검·재선거 요구</td></tr>
@@ -319,6 +300,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;font-si
   <tr><td>Confrontational</td><td>10 Sit-in / occupation / obstruction · 14 Self-immolation / self-harm · 15 Boycott / refusal</td></tr>
   <tr><td>Violent</td><td>11 Physical clash / property damage</td></tr>
   <tr><td>Internal mobilization</td><td>12 Seminar / forum / lecture</td></tr></table></div>
+  <p>“Street actions” on the front page are events whose primary action is coded 06–11 (protest visit, rally/march, one-person protest, hunger strike etc., sit-in/occupation, physical clash).</p>
   <h2>Issues (11 codes, up to 3 per event)</h2>
   <div class="tablewrap"><table><tr><th>Code</th><th>Issue</th><th>Examples</th></tr>
   <tr><td>ISS-01</td><td>Election fraud claims</td><td>Abolishing early voting, hand counting, verification of election commission servers and ballots, calls for a special counsel or a re-run election</td></tr>
@@ -364,7 +346,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;font-si
 </div>
   <p class="mail"><span id="mail">rightactivitytracking@gmail.com</span> <button type="button" id="copymail"></button></p>
 </section>
-<footer><span class="l-ko">자료 갱신: <span class="upd"></span> · 시범 운영 중입니다. 2026년 11월 11일부터 수집한 사건을 검수가 끝나는 대로 올립니다.</span><span class="l-en">Last updated: <span class="upd"></span> · Pilot phase. Events are posted as review is completed.</span></footer>
+<footer><span class="l-ko">자료 갱신: <span class="upd"></span> · 시범 운영 중입니다. 검수가 끝난 사건을 차례로 올립니다.</span><span class="l-en">Last updated: <span class="upd"></span> · Pilot phase. Events are posted as review is completed.</span></footer>
 </main>
 
 <script>
@@ -497,18 +479,19 @@ function periodLabel(a, z){  // 2026.6.5 ~ 11.30 (같은 해면 끝 날짜의 �
 }
 function kpis(){
   const n=EVENTS.length, protest=EVENTS.filter(e=>e.mid_category!=='내부동원').length;
-  const orgs=new Set(EVENTS.flatMap(e=>e.organizers.split(',').map(s=>s.trim()).filter(Boolean))).size;
+  const orgs=new Set(EVENTS.flatMap(orgCanon)).size;  // 별칭은 대표 이름으로 합쳐 센다
   const outdoor=EVENTS.filter(isStreet).length;
-  const dates=EVENTS.map(e=>e.start_date).filter(Boolean).sort();
+  const firstReg=EVENTS.filter(e=>e.start_date&&!/상설/.test(e.time_info||'')).map(e=>e.start_date).sort()[0]||'';
+  const dates=EVENTS.filter(e=>e.start_date&&!(firstReg&&e.start_date<firstReg&&/상설/.test(e.time_info||''))).map(e=>e.start_date).sort();  // 상설 행사의 옛 시작일은 빼고(추이 그래프와 같은 기준)
   $('#kpis').innerHTML=[[n,tr('공개 사건','Published events'),'all'],[outdoor,tr('거리 행동','Street actions'),'street'],[protest,tr('항의 사건(내부동원 제외)','Protest events (excl. internal mobilization)'),'protest'],[orgs,tr('행위자(단체·개인)','Actors (groups and individuals)')],[periodLabel(dates[0], dates[dates.length-1]),tr('수록 기간','Period covered')]]
-    .map(([b,s,k])=> k ? `<button type="button" class="kpi" data-scope="${k}" aria-pressed="${k==='all'?(!anyFilter()):(SCOPE===k)}" title="${tr('눌러서 이 사건만 보기','Click to show these events')}"><b>${b}</b><span>${s}</span></button>`
+    .map(([b,s,k])=> k ? `<button type="button" class="kpi" data-scope="${k}" aria-pressed="${k==='all'?(!anyFilter()):(SCOPE===k)}" title="${k==='street'?tr('06 항의방문~11 물리적 충돌(06·07·08·09·10·11) 기준. 눌러서 이 사건만 보기','Codes 06–11 (protest visit to physical clash). Click to show these events'):tr('눌러서 이 사건만 보기','Click to show these events')}"><b>${b}</b><span>${s}</span></button>`
                        : `<div class="kpi${String(b).length>8?' sm':''}"><b>${String(b).split(' ~ ').map(x=>`<span class="nw">${esc(x)}</span>`).join(' ~ ')}</b><span>${s}</span></div>`).join('');
 }
 function filtered(){
-  const q=$('#q').value.trim(), f=$('#from').value, t=$('#to').value, a=$('#f-action').value, i=$('#f-issue').value, s=$('#f-sido').value, ac=$('#f-actor').value;
+  const q=$('#q').value.trim().toLowerCase(), f=$('#from').value, t=$('#to').value, a=$('#f-action').value, i=$('#f-issue').value, s=$('#f-sido').value, ac=$('#f-actor').value;
   return EVENTS.filter(e=> (!PARTY || e.party_link===PARTY) && (!ORG || orgCanon(e).includes(ORG) || orgList(e).includes(ORG)) && (!SIGUNGU || e.region_sigungu===SIGUNGU)
     && (SCOPE!=='street' || isStreet(e)) && (SCOPE!=='protest' || e.mid_category!=='내부동원')
-    && (!q || (e.event_title+e.organizers+e.location_spot+e.target_entity).includes(q))
+    && (!q || [e.event_title,e.organizers,orgCanon(e).join(' '),e.location_spot,e.target_entity,e.region_sigungu,e.party_name,e.source_media].join(' ').toLowerCase().replace(/\./g,'').includes(q.replace(/\./g,'')))
     && (!f || e.start_date>=f) && (!t || e.start_date<=t) && (!a || e.action_primary===a)
     && (!i || [e.issue_1,e.issue_2,e.issue_3].includes(i)) && (!s || e.region_sido===s) && (!ac || e.actor_type===ac));
 }
@@ -602,13 +585,16 @@ function render(){
   if (OPEN_ID) { const r = document.querySelector(`.row[data-id="${CSS.escape(OPEN_ID)}"]`); if (r) { r.classList.add('open'); r.scrollIntoView({block:'center'}); } }
 }
 $('#more').onclick = () => { LIMIT += PAGE; render(); };
+const BAR_SEL = {action_primary:'#f-action', issue_1:'#f-issue', actor_type:'#f-actor'};
 function bars(sel, key, labels, nameFn){
   const c={}; EVENTS.forEach(e=>{ const v=e[key]; if(v) c[v]=(c[v]||0)+1; });
-  const arr=Object.entries(c).sort((a,b)=>b[1]-a[1]); const max=arr[0]?arr[0][1]:1;
-  $(sel).innerHTML=arr.map(([k,v])=>`<span>${esc(labels?(labels[k]||k):(nameFn?nameFn(k):k))}</span><div class="bar" style="width:${v/max*100}%"></div><span class="v">${v}</span>`).join('');
+  const arr=Object.entries(c).sort((a,b)=>b[1]-a[1]); const max=arr[0]?arr[0][1]:1, fs=BAR_SEL[key];
+  $(sel).innerHTML=arr.map(([k,v])=>{ const nm=esc(labels?(labels[k]||k):(nameFn?nameFn(k):k));
+    return (fs ? `<button type="button" class="lnk" data-k="${esc(k)}" title="${tr('눌러서 사건 목록 보기','Click to list these events')}">${nm}</button>` : `<span>${nm}</span>`)
+      + `<div class="bar" style="width:${v/max*100}%"></div><span class="v">${v}</span>`; }).join('');
+  if (fs) $(sel).querySelectorAll('.lnk').forEach(b=>b.onclick=()=>goEvents(()=>{ $(fs).value=b.dataset.k; }));
 }
 // ---- 시각화 (통계 탭·첫 화면 요약)
-const SIDO_HEX = [['인천',0,0],['서울',1,0],['경기',2,0],['강원',3,0],['충남',0.5,1],['세종',1.5,1],['충북',2.5,1],['경북',3.5,1],['전북',1,2],['대전',2,2],['대구',3,2],['울산',4,2],['전남광주',1.5,3],['경남',2.5,3],['부산',3.5,3],['제주',1,4.35]];
 const SIDO_SHORT_EN = {'서울':'Seoul','강원':'Gangwon','인천':'Incheon','경기':'Gyeonggi','충북':'Chungbuk','경북':'Gyeongbuk','충남':'Chungnam','세종':'Sejong','대전':'Daejeon','대구':'Daegu','전북':'Jeonbuk','경남':'Gyeongnam','울산':'Ulsan','전남광주':'Jeonnam-G.','부산':'Busan','제주':'Jeju'};
 const CAT_ORDER = ['담화적','시위성','대결적','폭력적','내부동원'];
 const ACT_CAT = {'01':'담화적','02':'담화적','03':'담화적','04':'담화적','05':'담화적','06':'시위성','07':'시위성','08':'시위성','09':'시위성','13':'시위성','10':'대결적','14':'대결적','15':'대결적','11':'폭력적','12':'내부동원'};
@@ -622,7 +608,7 @@ function summary(){
   const cur = EVENTS.filter(e => e.start_date >= a0 && e.start_date <= a1), prev = EVENTS.filter(e => e.start_date >= b0 && e.start_date <= b1);
   const top = key => { const c = {}; cur.forEach(e => { if (e[key]) c[e[key]] = (c[e[key]]||0) + 1; }); return Object.entries(c).sort((x,y)=>y[1]-x[1])[0]; };
   const ti = top('issue_1'), ta = top('action_primary'), diff = cur.length - prev.length, md = x => Number(x.slice(5,7)) + '/' + Number(x.slice(8,10));
-  const cmp = diff > 0 ? tr(` 직전 7일(${prev.length}건)보다 ${diff}건 늘었습니다.`, ` That is ${diff} more than the previous 7 days (${prev.length}).`)
+  const cmp = !prev.length ? '' : diff > 0 ? tr(` 직전 7일(${prev.length}건)보다 ${diff}건 늘었습니다.`, ` That is ${diff} more than the previous 7 days (${prev.length}).`)
             : diff < 0 ? tr(` 직전 7일(${prev.length}건)보다 ${-diff}건 줄었습니다.`, ` That is ${-diff} fewer than the previous 7 days (${prev.length}).`)
             : tr(` 직전 7일과 같은 수준입니다.`, ` That is the same as the previous 7 days.`);
   box.hidden = false;
