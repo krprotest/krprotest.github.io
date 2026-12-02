@@ -163,6 +163,10 @@ table.heat td.z{color:transparent}
 .trend svg .base{stroke:var(--muted);stroke-width:1}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.bars .bar.stack{display:flex;background:none}
+.bars .bar.stack i{display:block;height:100%;min-width:2px}
+.capbar{display:flex;height:16px;max-width:640px;margin:6px 0 4px}
+.capbar i{display:block;height:100%}
 .legend .tot{margin-left:auto;color:var(--fg);font-variant-numeric:tabular-nums}
 .mail{font-family:var(--mono);font-size:14px}
 .mail button{font:inherit;font-family:var(--sans);font-size:12px;margin-left:8px;padding:3px 8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:3px;cursor:pointer}
@@ -238,6 +242,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;font-si
   <h2><span class="l-ko">지역</span><span class="l-en">Where</span></h2>
   <p class="vizhelp l-ko">사건이 열린 곳을 시도와 시군구로 셉니다.<br>이름을 누르면 그 지역 사건 목록으로 갑니다.</p>
   <p class="vizhelp l-en">Where events took place, by province and by city/district.<br>Click a name to see the events.</p>
+  <div id="st-capital" style="max-width:640px"></div>
   <div class="mini">
     <div><h3 class="sub3"><span class="l-ko">시도</span><span class="l-en">Province</span></h3><div class="bars" id="st-sido2"></div></div>
     <div><h3 class="sub3"><span class="l-ko">시군구 (상위 10)</span><span class="l-en">City / district (top 10)</span></h3><div class="bars" id="st-sgg"></div></div>
@@ -247,7 +252,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;font-si
   <p class="vizhelp l-ko">주최·공동주최로 이름을 올린 사건 수 기준 상위 10곳입니다(개인·소모임·미상 제외).<br>이름을 누르면 그 단체의 사건 목록으로 갑니다.</p>
   <p class="vizhelp l-en">Top 10 by number of events organized or co-organized (individuals, small informal groups and unknown excluded).<br>Click a name to see its events.</p>
   <div class="bars" id="st-org"></div>
-  <h2><span class="l-ko">규모</span><span class="l-en">Size</span></h2><p class="vizhelp l-ko">참가 인원이 있는 행동만 셉니다(성명·서명·고소 등 제외).</p><p class="vizhelp l-en">Actions with participants only (statements, petitions, legal complaints etc. excluded).</p><div class="bars" id="st-size"></div>
+  <h2><span class="l-ko">규모</span><span class="l-en">Size</span></h2><p class="vizhelp l-ko">참가 인원이 있는 행동만 셉니다(성명·서명·고소 등 제외).<br>막대 색은 인원 수치의 출처입니다. 같은 집회라도 경찰 추산과 주최측 주장은 크게 다를 수 있습니다.</p><p class="vizhelp l-en">Actions with participants only (statements, petitions, legal complaints etc. excluded).<br>Colours show where the head count came from; police estimates and organizers' claims can differ widely.</p><div class="legend" id="st-size-legend" style="margin-bottom:8px"></div><div class="bars" id="st-size"></div>
   <h2><span class="l-ko">행동 유형별</span><span class="l-en">By action type</span></h2><div class="bars" id="st-action"></div>
   <h2><span class="l-ko">의제별 (주 의제)</span><span class="l-en">By issue (primary)</span></h2><div class="bars" id="st-issue"></div>
   <h2><span class="l-ko">행위자 유형별</span><span class="l-en">By actor type (lead organizer)</span></h2><div class="bars" id="st-actor"></div>
@@ -654,6 +659,11 @@ function tilemap(){
   $('#st-sido2').innerHTML = sido.map(([s,v])=>`<button type="button" class="lnk" data-s="${esc(s)}">${esc(sidoName(s))}</button><div class="bar" style="width:${v/smax*100}%"></div><span class="v">${v}</span>`).join('');
   const sgg = Object.entries(g).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,10), gmax = sgg[0] ? sgg[0][1] : 1;
   $('#st-sgg').innerHTML = sgg.map(([k,v])=>{ const [s,q] = k.split('|'); return `<button type="button" class="lnk" data-s="${esc(s)}" data-q="${esc(q)}">${esc(sidoName(s))} ${esc(q)}</button><div class="bar" style="width:${v/gmax*100}%"></div><span class="v">${v}</span>`; }).join('');
+  const CAP = ['서울','경기','인천'], cap = sido.filter(([s])=>CAP.includes(s)).reduce((a,[,v])=>a+v,0), tot = sido.reduce((a,[,v])=>a+v,0);
+  if (tot) { const pc = Math.round(cap/tot*100);
+    $('#st-capital').innerHTML = `<h3 class="sub3">${tr('수도권 대 비수도권','Seoul metropolitan area vs. elsewhere')}</h3>`
+      + `<div class="capbar" role="img" aria-label="${tr('수도권','Capital area')} ${pc}%"><i style="flex:${cap};background:var(--c1)" title="${tr('수도권','Capital area')} ${cap}"></i><i style="flex:${tot-cap};background:var(--c5)" title="${tr('비수도권','Elsewhere')} ${tot-cap}"></i></div>`
+      + `<div class="legend"><span><i style="background:var(--c1)"></i>${tr('수도권(서울·경기·인천)','Capital area (Seoul, Gyeonggi, Incheon)')} <b>${pc}%</b> (${cap}${tr('건','')})</span><span><i style="background:var(--c5)"></i>${tr('비수도권','Elsewhere')} <b>${100-pc}%</b> (${tot-cap}${tr('건','')})</span><span class="tot">${tr('장소가 있는 사건','Events with a location')} ${tot}${tr('건','')}</span></div>`; }
   const np = NOPLACE.filter(s=>c[s]);
   $('#st-noplace').innerHTML = np.length ? tr('장소가 따로 없는 행동: ','Actions without a physical location: ')
     + np.map(s=>`${esc(sidoName(s))} ${c[s]}${tr('건','')}`).join(', ') + tr(' (비해당은 성명·고소처럼 장소가 의미 없는 행동)',' ("not applicable" covers statements, legal complaints, etc.)') : '';
@@ -665,10 +675,18 @@ function topOrgs(){
   const arr = Object.entries(c).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,10), max = arr[0] ? arr[0][1] : 1;
   $('#st-org').innerHTML = arr.map(([o,v])=>`<button type="button" class="lnk" data-o="${esc(o)}">${esc(o)}<span class="t">${esc(AT[t[o]]||'')}</span></button><div class="bar" style="width:${v/max*100}%"></div><span class="v">${v}</span>`).join('');
 }
+const SRC_ORDER = [['경찰','Police','var(--c1)'],['언론','Media','var(--c5)'],['주최측','Organizers','var(--c2)'],['코더추정','Coder estimate','var(--c3)'],['','Not stated','repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px)']];
 function sizeDow(){
-  const SZ = LB('size'), sc = {}; EVENTS.forEach(e => { if (e.size_scale && e.size_scale!=='SX') sc[e.size_scale]=(sc[e.size_scale]||0)+1; });
+  const SZ = LB('size'), sc = {}, ss = {};
+  EVENTS.forEach(e => { const k = e.size_scale; if (!k || k==='SX') return; sc[k]=(sc[k]||0)+1;
+    const src = SRC_ORDER.some(x=>x[0]===e.size_source) ? e.size_source : ''; (ss[k]=ss[k]||{})[src] = (ss[k][src]||0)+1; });
   const so = ['S1','S2','S3','S4','S5','S0'].filter(k=>sc[k]), smax = Math.max(1, ...so.map(k=>sc[k]));
-  $('#st-size').innerHTML = so.map(k=>`<span>${esc(SZ[k]||k)}</span><div class="bar" style="width:${sc[k]/smax*100}%;${k==='S0'?'background:var(--line)':''}"></div><span class="v">${sc[k]}</span>`).join('');
+  $('#st-size').innerHTML = so.map(k=>{
+    const seg = k==='S0' ? `<i style="flex:1;background:var(--line)"></i>` :
+      SRC_ORDER.filter(x=>ss[k][x[0]]).map(x=>`<i style="flex:${ss[k][x[0]]};background:${x[2]}" title="${tr(x[0]||'출처 미기재',x[1])} ${ss[k][x[0]]}"></i>`).join('');
+    return `<span>${esc(SZ[k]||k)}</span><div class="bar stack" style="width:${sc[k]/smax*100}%">${seg}</div><span class="v">${sc[k]}</span>`; }).join('');
+  const used = SRC_ORDER.filter(x=>so.some(k=>k!=='S0' && ss[k][x[0]]));
+  $('#st-size-legend').innerHTML = used.map(x=>`<span><i style="background:${x[2]}"></i>${tr(x[0]||'출처 미기재',x[1])}</span>`).join('') + (sc.S0 ? `<span><i style="background:var(--line)"></i>${tr('미상(인원 보도 없음)','Unknown (no figure reported)')}</span>` : '');
 }
 $('#st-heat').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (b) goEvents(() => { $('#f-issue').value = b.dataset.i; $('#f-action').value = b.dataset.a; }); });
 $('#st-party').addEventListener('click', ev => { const b = ev.target.closest('button[data-p]'); if (b) goEvents(() => { PARTY = b.dataset.p; }); });
