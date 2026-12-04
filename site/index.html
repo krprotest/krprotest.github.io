@@ -180,7 +180,8 @@ table.heat td.z{color:transparent}
 .trend svg .lv,.trend svg .emp{display:none}
 .trend .chartbox[data-hl="담화적"] svg .lv[data-c="담화적"],.trend .chartbox[data-hl="담화적"] svg .emp[data-c="담화적"],.trend .chartbox[data-hl="시위성"] svg .lv[data-c="시위성"],.trend .chartbox[data-hl="시위성"] svg .emp[data-c="시위성"],.trend .chartbox[data-hl="대결적"] svg .lv[data-c="대결적"],.trend .chartbox[data-hl="대결적"] svg .emp[data-c="대결적"],.trend .chartbox[data-hl="폭력적"] svg .lv[data-c="폭력적"],.trend .chartbox[data-hl="폭력적"] svg .emp[data-c="폭력적"],.trend .chartbox[data-hl="내부동원"] svg .lv[data-c="내부동원"],.trend .chartbox[data-hl="내부동원"] svg .emp[data-c="내부동원"]{display:inline}
 .trend .chartbox[data-hl] svg .tl{display:none}
-.trend svg text.lv{fill:var(--fg);font-size:10px}
+.trend svg text.lv{fill:var(--fg);font-size:10px;pointer-events:none}
+.trend svg .emp{pointer-events:none}
 .trend svg .emp rect{fill:var(--panel);stroke:var(--line)}
 .trend svg .emp text{fill:var(--muted);font-size:13px;font-family:var(--sans)}
 .trend .legend button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -509,6 +510,7 @@ document.addEventListener('click', ev => {
     clearAll(); $('#from').value = a; $('#to').value = z; LIMIT = PAGE; OPEN_ID='';
     if ((location.hash||'#events') !== '#events') location.hash = '#events';
     render(); kpis(); setTimeout(() => $('#count').scrollIntoView({block:'start', behavior:'smooth'}), 30); return; }
+  if (TCAT && ev.target.closest('.trend .chartbox svg')) { TCAT = ''; renderTrends(); return; }   // 그래프 안 빈 곳을 누르면 강조 해제(그래프 밖은 그대로)
   const b = ev.target.closest('.trend button');
   if (!b) { if (TOPEN && !ev.target.closest('.trend .rng')) { TOPEN = false; renderTrends(); } return; }   // 바깥을 누르면 기간 창을 닫음
   if (b.dataset.mode) TMODE = b.dataset.mode;
