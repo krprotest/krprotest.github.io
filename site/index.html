@@ -186,6 +186,7 @@ table.heat td.z{color:transparent}
 .trend .legend button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .trend .legend button:hover,.trend .legend button.on{color:var(--fg)}
 .trend .legend button.on{font-weight:600}
+.trend .legend button.all{padding-right:6px;border-right:1px solid var(--line)}
 .legend .tot{margin-left:auto;color:var(--fg);font-variant-numeric:tabular-nums}
 .mail{font-family:var(--mono);font-size:14px}
 .mail button{font:inherit;font-family:var(--sans);font-size:12px;margin-left:8px;padding:3px 8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:3px;cursor:pointer}
@@ -464,8 +465,7 @@ function label(k, mode){ const m = Number(k.slice(5,7)), md = x => Number(x.slic
   if (mode==='month') return tr(m+'월', MONTHS[m-1]); if (mode==='week') { const e = shiftKey(k,'day',6); return md(k)+'~'+(e.slice(5,7)===k.slice(5,7) ? Number(e.slice(8,10)) : md(e)); } return md(k); }
 function trendName(){ return TMODE==='month' ? tr('월별 사건 수','Events per month') : TMODE==='day' ? tr('일별 사건 수','Events per day') : tr('주별(월~일) 사건 수','Events per week (Mon–Sun)'); }
 function niceStep(max){ const raw = max/4, p = Math.pow(10, Math.floor(Math.log10(raw||1))), m = raw/p; return Math.max(1, (m<=1?1:m<=2?2:m<=5?5:10)*p); }
-function drawTrend(el){
-  const data = realBuckets(TMODE);
+function chartSVG(data, cat){   // cat: 강조할 범주(바닥에 놓고 숫자 표시). 범례에 마우스를 올릴 때도 이 함수로 다시 그림
   const W=720, H=240, ml=36, mr=8, mt=16, mb=28, iw=W-ml-mr, ih=H-mt-mb;
   const tot = data.map(d => CATS.reduce((a,[c]) => a+(d.c[c]||0), 0));
   const max = Math.max(1, ...tot), step = niceStep(max), top = Math.ceil(max/step)*step;
@@ -476,7 +476,7 @@ function drawTrend(el){
     svg += `<line class="${v===0?'base':'grid'}" x1="${ml}" x2="${W-mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${ml-6}" y="${(y+4).toFixed(1)}" text-anchor="end">${v}</text>`; }
   let lbls = '';   // 범주를 고르면 보이는 막대별 숫자(맨 위에 그리려고 따로 모음)
   data.forEach((d,i) => { let y = mt+ih; const x = ml+i*bw+gap/2, w = Math.max(1, bw-gap);
-    (TCAT ? [...CATS].sort((p,q) => (q[0]===TCAT) - (p[0]===TCAT)) : CATS).forEach(([c,tok]) => { const v = d.c[c]||0; if (!v) return; const h = v/top*ih; y -= h;   // 고정한 범주는 바닥에 놓아 높이를 비교하기 쉽게
+    (cat ? [...CATS].sort((p,q) => (q[0]===cat) - (p[0]===cat)) : CATS).forEach(([c,tok]) => { const v = d.c[c]||0; if (!v) return; const h = v/top*ih; y -= h;   // 고정한 범주는 바닥에 놓아 높이를 비교하기 쉽게
       svg += `<rect class="b" data-c="${c}" data-k="${d.key}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="fill:var(${tok})"><title>${TMODE==='week'?wk(d.key):d.key} · ${catName(c)} ${v}${tr('건','')} (${tr('합계','total')} ${tot[i]}${tr('건','')})</title></rect>`;
       lbls += `<text class="lv" data-c="${c}" x="${(x+w/2).toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle">${v}</text>`; });
     if (i % every === 0) svg += `<text x="${(ml+i*bw+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${label(d.key,TMODE)}</text>`;
@@ -487,13 +487,19 @@ function drawTrend(el){
     const msg = tr('이 기간에 '+catName(c)+' 사건이 없습니다', 'No '+catName(c).toLowerCase()+' events in this period'), bwid = msg.length*(LANG==='en'?7:13)+28;
     svg += `<g class="emp" data-c="${c}"><rect x="${(ml+iw/2-bwid/2).toFixed(1)}" y="${(mt+ih/2-18).toFixed(1)}" width="${bwid}" height="32" rx="3"/><text x="${(ml+iw/2).toFixed(1)}" y="${(mt+ih/2+3).toFixed(1)}" text-anchor="middle">${msg}</text></g>`; });
   svg += '</svg>';
+  return svg;
+}
+function drawTrend(el){
+  const data = realBuckets(TMODE);
+  const tot = data.map(d => CATS.reduce((a,[c]) => a+(d.c[c]||0), 0));
+  const svg = data.length ? chartSVG(data, TCAT) : '';
   const sum = tot.reduce((a,b)=>a+b, 0);
   const lastK = data.length ? data[data.length-1].key : ''; const range = data.length ? `${data[0].key} ~ ${TMODE==='week'?shiftKey(lastK,'day',6):lastK}` : '';
   el.innerHTML = `<div class="trend-head"><b>${trendName()}<span class="sub">${range}</span></b>
     <span class="ctrls"><span class="seg" role="group" aria-label="${tr('단위','Unit')}"><button type="button" data-mode="day" class="${TMODE==='day'?'on':''}">${tr('일간','Daily')}</button><button type="button" data-mode="week" class="${TMODE==='week'?'on':''}">${tr('주간','Weekly')}</button><button type="button" data-mode="month" class="${TMODE==='month'?'on':''}">${tr('월간','Monthly')}</button></span>
     <span class="rng"><button type="button" data-r="open" class="${TFROM||TTO?'on':''}" aria-expanded="${TOPEN}">${TFROM||TTO ? (TFROM?Number(TFROM.slice(5,7))+'.'+Number(TFROM.slice(8,10)):'')+' ~ '+(TTO?Number(TTO.slice(5,7))+'.'+Number(TTO.slice(8,10)):'') : tr('기간','Period')} ▾</button>${TOPEN?`<span class="pop"><label>${tr('부터','From')}<input type="date" data-r="from" value="${TFROM}"></label><label>${tr('까지','To')}<input type="date" data-r="to" value="${TTO}"></label>${TFROM||TTO?`<button type="button" data-r="clear">${tr('기간 지우기','Clear')}</button>`:''}</span>`:''}</span></span></div>
-    <div class="chartbox"${TCAT?` data-hl="${TCAT}"`:''}>${data.length ? svg : `<p class="lede">${tr('그릴 자료가 없습니다.','No data to plot.')}</p>`}</div>
-    <div class="legend">${CATS.map(([c,t]) => `<button type="button" data-cat="${c}" class="${TCAT===c?'on':''}" aria-pressed="${TCAT===c}" title="${tr('누르면 이 범주만 강조','Click to highlight')}"><i style="background:var(${t})"></i>${catName(c)}</button>`).join('')}<span class="tot">${tr('합계 '+num(sum)+'건', 'Total '+num(sum))}</span></div>`;
+    <div class="chartbox" data-cur="${TCAT}"${TCAT?` data-hl="${TCAT}"`:''}>${data.length ? svg : `<p class="lede">${tr('그릴 자료가 없습니다.','No data to plot.')}</p>`}</div>
+    <div class="legend"><button type="button" data-cat="" class="all${TCAT?'':' on'}" aria-pressed="${!TCAT}" title="${tr('강조 없이 전체 보기','Show all without highlight')}">${tr('전체','All')}</button>${CATS.map(([c,t]) => `<button type="button" data-cat="${c}" class="${TCAT===c?'on':''}" aria-pressed="${TCAT===c}" title="${tr('누르면 이 범주만 강조','Click to highlight')}"><i style="background:var(${t})"></i>${catName(c)}</button>`).join('')}<span class="tot">${tr('합계 '+num(sum)+'건', 'Total '+num(sum))}</span></div>`;
 }
 function renderTrends(){ ['#trend-main','#trend-stats'].forEach(s => drawTrend($(s))); }
 document.addEventListener('click', ev => {
@@ -506,18 +512,23 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('.trend button');
   if (!b) { if (TOPEN && !ev.target.closest('.trend .rng')) { TOPEN = false; renderTrends(); } return; }   // 바깥을 누르면 기간 창을 닫음
   if (b.dataset.mode) TMODE = b.dataset.mode;
-  if (b.dataset.cat) TCAT = (TCAT === b.dataset.cat ? '' : b.dataset.cat);
+  if ('cat' in b.dataset) TCAT = (!b.dataset.cat || TCAT === b.dataset.cat) ? '' : b.dataset.cat;   // '전체'를 누르거나 같은 범주를 다시 누르면 강조 해제
   if (b.dataset.r === 'clear') { TFROM = ''; TTO = ''; TOPEN = false; }
   if (b.dataset.r === 'open') TOPEN = !TOPEN;
   renderTrends(); });
 document.addEventListener('change', ev => { const i = ev.target.closest('.trend input[data-r]'); if (!i) return;
   if (i.dataset.r === 'from') TFROM = i.value; else TTO = i.value; renderTrends(); });
-function hl(el, c){ const box = el && el.closest('.trend') && el.closest('.trend').querySelector('.chartbox'); if (!box) return;
-  if (c) box.dataset.hl = c; else if (TCAT) box.dataset.hl = TCAT; else delete box.dataset.hl; }
-document.addEventListener('mouseover', ev => { const t = ev.target.closest('.trend .legend button[data-cat]'); if (t) hl(t, t.dataset.cat); });   // 강조는 범례에서만(막대 위는 설명만)
-document.addEventListener('mouseout', ev => { const t = ev.target.closest('.trend .legend button[data-cat]'); if (t) hl(t, ''); });
-document.addEventListener('focusin', ev => { const t = ev.target.closest('.trend .legend button[data-cat]'); if (t) hl(t, t.dataset.cat); });
-document.addEventListener('focusout', ev => { const t = ev.target.closest('.trend .legend button[data-cat]'); if (t) hl(t, ''); });
+function hl(el, c){   // c: 미리 볼 범주(''면 전체), null이면 고정 상태로 되돌림
+  const tw = el && el.closest('.trend'), box = tw && tw.querySelector('.chartbox'); if (!box) return;
+  const cat = c === null ? TCAT : c; if ((box.dataset.cur || '') === cat) return; box.dataset.cur = cat;
+  const data = realBuckets(TMODE); if (!data.length) return;
+  box.innerHTML = chartSVG(data, cat); if (cat) box.dataset.hl = cat; else delete box.dataset.hl; }
+const LEG = '.trend .legend button[data-cat]';
+document.addEventListener('mouseover', ev => { const t = ev.target.closest(LEG); if (t && !(ev.relatedTarget && t.contains(ev.relatedTarget))) hl(t, t.dataset.cat); });   // 강조는 범례에서만(막대 위는 설명만)
+document.addEventListener('mouseout', ev => { const t = ev.target.closest(LEG); if (t && !(ev.relatedTarget && t.contains(ev.relatedTarget))) hl(t, null); });
+document.addEventListener('focusin', ev => { const t = ev.target.closest(LEG); if (t) hl(t, t.dataset.cat); });
+document.addEventListener('focusout', ev => { const t = ev.target.closest(LEG); if (t) hl(t, null); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && TCAT) { TCAT = ''; renderTrends(); } });
 function uniq(k){ return [...new Set(EVENTS.map(e=>e[k]).filter(Boolean))].sort(); }
 function fillSelect(sel, labels, vals, nameFn){ const s=$(sel), keep=s.value; s.innerHTML='';
   const all=document.createElement('option'); all.value=''; all.textContent=tr('전체','All'); s.appendChild(all);
