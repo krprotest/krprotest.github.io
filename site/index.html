@@ -184,7 +184,6 @@ table.heat td.z{color:transparent}
 .trend .legend button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .trend .legend button:hover,.trend .legend button.on{color:var(--fg)}
 .trend .legend button.on{font-weight:600}
-.trend .legend button .n{margin-left:4px;font-variant-numeric:tabular-nums}
 .legend .tot{margin-left:auto;color:var(--fg);font-variant-numeric:tabular-nums}
 .mail{font-family:var(--mono);font-size:14px}
 .mail button{font:inherit;font-family:var(--sans);font-size:12px;margin-left:8px;padding:3px 8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:3px;cursor:pointer}
@@ -487,7 +486,7 @@ function drawTrend(el){
     <span class="ctrls"><span class="seg" role="group" aria-label="${tr('단위','Unit')}"><button type="button" data-mode="day" class="${TMODE==='day'?'on':''}">${tr('일간','Daily')}</button><button type="button" data-mode="week" class="${TMODE==='week'?'on':''}">${tr('주간','Weekly')}</button><button type="button" data-mode="month" class="${TMODE==='month'?'on':''}">${tr('월간','Monthly')}</button></span>
     <span class="rng"><button type="button" data-r="open" class="${TFROM||TTO?'on':''}" aria-expanded="${TOPEN}">${TFROM||TTO ? (TFROM?Number(TFROM.slice(5,7))+'.'+Number(TFROM.slice(8,10)):'')+' ~ '+(TTO?Number(TTO.slice(5,7))+'.'+Number(TTO.slice(8,10)):'') : tr('기간','Period')} ▾</button>${TOPEN?`<span class="pop"><label>${tr('부터','From')}<input type="date" data-r="from" value="${TFROM}"></label><label>${tr('까지','To')}<input type="date" data-r="to" value="${TTO}"></label>${TFROM||TTO?`<button type="button" data-r="clear">${tr('기간 지우기','Clear')}</button>`:''}</span>`:''}</span></span></div>
     <div class="chartbox"${TCAT?` data-hl="${TCAT}"`:''}>${data.length ? svg : `<p class="lede">${tr('그릴 자료가 없습니다.','No data to plot.')}</p>`}</div>
-    <div class="legend">${CATS.map(([c,t]) => { const n = data.reduce((a,d)=>a+(d.c[c]||0),0); return n ? `<button type="button" data-cat="${c}" class="${TCAT===c?'on':''}" aria-pressed="${TCAT===c}" title="${tr('누르면 이 범주만 강조','Click to highlight')}"><i style="background:var(${t})"></i>${catName(c)}<span class="n">${num(n)}</span></button>` : ''; }).join('')}<span class="tot">${tr('합계 '+num(sum)+'건', 'Total '+num(sum))}</span></div>`;
+    <div class="legend">${CATS.map(([c,t]) => `<button type="button" data-cat="${c}" class="${TCAT===c?'on':''}" aria-pressed="${TCAT===c}" title="${tr('누르면 이 범주만 강조','Click to highlight')}"><i style="background:var(${t})"></i>${catName(c)}</button>`).join('')}<span class="tot">${tr('합계 '+num(sum)+'건', 'Total '+num(sum))}</span></div>`;
 }
 function renderTrends(){ ['#trend-main','#trend-stats'].forEach(s => drawTrend($(s))); }
 document.addEventListener('click', ev => {
