@@ -519,8 +519,8 @@ document.addEventListener('change', ev => { const i = ev.target.closest('.trend 
   if (i.dataset.r === 'from') TFROM = i.value; else TTO = i.value; renderTrends(); });
 function hl(el, c){ const box = el && el.closest('.trend') && el.closest('.trend').querySelector('.chartbox'); if (!box) return;
   if (c) box.dataset.hl = c; else if (TCAT) box.dataset.hl = TCAT; else delete box.dataset.hl; }
-document.addEventListener('mouseover', ev => { const t = ev.target.closest('.trend .legend button[data-cat], .trend rect.b'); if (t) hl(t, t.dataset.cat || t.dataset.c); });
-document.addEventListener('mouseout', ev => { const t = ev.target.closest('.trend .legend button[data-cat], .trend rect.b'); if (t) hl(t, ''); });
+document.addEventListener('mouseover', ev => { const t = ev.target.closest('.trend .legend button[data-cat]'); if (t) hl(t, t.dataset.cat); });   // 강조는 범례에서만(막대 위는 설명만)
+document.addEventListener('mouseout', ev => { const t = ev.target.closest('.trend .legend button[data-cat]'); if (t) hl(t, ''); });
 document.addEventListener('focusin', ev => { const t = ev.target.closest('.trend .legend button[data-cat]'); if (t) hl(t, t.dataset.cat); });
 document.addEventListener('focusout', ev => { const t = ev.target.closest('.trend .legend button[data-cat]'); if (t) hl(t, ''); });
 function uniq(k){ return [...new Set(EVENTS.map(e=>e[k]).filter(Boolean))].sort(); }
