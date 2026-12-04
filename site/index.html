@@ -167,19 +167,24 @@ table.heat td.z{color:transparent}
 .bars .bar.stack i{display:block;height:100%;min-width:2px}
 .capbar{display:flex;height:16px;max-width:640px;margin:6px 0 4px}
 .capbar i{display:block;height:100%}
-.trend .rng{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
-.trend .rng input{font:inherit;font-size:12px;padding:2px 4px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:3px}
-.trend .rng button{font:inherit;font-size:12px;padding:2px 6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:3px;cursor:pointer}
-.trend svg rect.b{cursor:pointer;transition:opacity .15s}
-.trend .chartbox[data-hl] svg rect.b{opacity:.18}
-.trend .chartbox[data-hl="담화적"] svg rect.b[data-c="담화적"],.trend .chartbox[data-hl="시위성"] svg rect.b[data-c="시위성"],.trend .chartbox[data-hl="대결적"] svg rect.b[data-c="대결적"],.trend .chartbox[data-hl="폭력적"] svg rect.b[data-c="폭력적"],.trend .chartbox[data-hl="내부동원"] svg rect.b[data-c="내부동원"]{opacity:1}
-.trend svg rect.hit{fill:transparent;cursor:pointer}
-.trend svg rect.hit:hover{fill:var(--fg);fill-opacity:.06}
-.trend .legend button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:3px;padding:1px 5px;cursor:pointer}
-.trend .legend button:hover,.trend .legend button.on{border-color:var(--line);color:var(--fg)}
-.trend .legend button.on{background:var(--chip)}
-.trend .legend button b{font-family:var(--mono);font-weight:500;margin-left:4px}
-.trend .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.trend .rng{position:relative}
+.trend .rng>button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:3px;cursor:pointer}
+.trend .rng>button.on{color:var(--fg);background:var(--chip);font-weight:500}
+.trend .rng .pop{position:absolute;right:0;top:calc(100% + 4px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.trend .rng .pop label{white-space:nowrap;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.trend .rng .pop input{font:inherit;font-size:12px;padding:2px 4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:3px}
+.trend .rng .pop button{align-self:flex-end;font:inherit;font-size:12px;border:0;background:none;color:var(--accent);cursor:pointer;padding:0}
+.trend svg rect.b{cursor:pointer;transition:fill .15s;shape-rendering:crispEdges}
+.trend .chartbox[data-hl] svg rect.b{fill:var(--line)!important}
+.trend .chartbox[data-hl="담화적"] svg rect.b[data-c="담화적"]{fill:var(--c1)!important}
+.trend .chartbox[data-hl="시위성"] svg rect.b[data-c="시위성"]{fill:var(--c2)!important}
+.trend .chartbox[data-hl="대결적"] svg rect.b[data-c="대결적"]{fill:var(--c3)!important}
+.trend .chartbox[data-hl="폭력적"] svg rect.b[data-c="폭력적"]{fill:var(--c4)!important}
+.trend .chartbox[data-hl="내부동원"] svg rect.b[data-c="내부동원"]{fill:var(--c5)!important}
+.trend .legend button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.trend .legend button:hover,.trend .legend button.on{color:var(--fg)}
+.trend .legend button.on{font-weight:600}
+.trend .legend button .n{margin-left:4px;font-variant-numeric:tabular-nums}
 .legend .tot{margin-left:auto;color:var(--fg);font-variant-numeric:tabular-nums}
 .mail{font-family:var(--mono);font-size:14px}
 .mail button{font:inherit;font-family:var(--sans);font-size:12px;margin-left:8px;padding:3px 8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:3px;cursor:pointer}
@@ -243,6 +248,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;font-si
   <p class="lede l-ko">아래 수치는 현재 공개된 사건 전체를 집계한 것입니다. 필터와 무관합니다.</p>
   <p class="lede l-en">Counts below cover all published events and do not depend on the filters.</p>
   <h2><span class="l-ko">추이</span><span class="l-en">Trend</span></h2>
+  <p class="vizhelp l-ko">범례를 누르면 그 범주만 강조됩니다. 막대를 누르면 그 기간의 사건 목록으로 갑니다.</p><p class="vizhelp l-en">Click a legend item to highlight that category. Click a bar to list the events of that period.</p>
   <div class="trend" id="trend-stats"></div>
   <h2><span class="l-ko">의제와 행동 방식</span><span class="l-en">Issues and forms of action</span></h2>
   <p class="vizhelp l-ko">의제마다 어떤 행동 방식을 썼는지 보여 줍니다. 한 사건에 의제가 여럿이면 각 의제에 모두 셉니다.<br>칸을 누르면 해당 사건 목록으로 갑니다.</p>
@@ -430,7 +436,7 @@ async function load(){
 
 // ---- 주간·월간 추이 그래프 (중분류별 누적 막대) ----
 const CATS = [['담화적','--c1'],['시위성','--c2'],['대결적','--c3'],['폭력적','--c4'],['내부동원','--c5']];
-let TMODE = 'day', TCAT = '', TFROM = '', TTO = '';   // TCAT: 범례에서 고정한 중분류, TFROM·TTO: 그래프 기간
+let TMODE = 'day', TCAT = '', TFROM = '', TTO = '', TOPEN = false;   // TCAT: 범례에서 고정한 중분류, TFROM·TTO: 그래프 기간
 function catOf(m){ m = m || ''; if (m.includes('내부')) return '내부동원'; const f = CATS.find(c => m.startsWith(c[0])); return f ? f[0] : '담화적'; }
 function ymd(x){ return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
 function keyOf(d, mode){ if (mode==='month') return d.slice(0,7); if (mode==='day') return d; const x = new Date(d+'T00:00:00'); x.setDate(x.getDate()-((x.getDay()+6)%7)); return ymd(x); }
@@ -469,7 +475,7 @@ function drawTrend(el){
   for (let v=0; v<=top; v+=step){ const y = mt+ih-(v/top)*ih;
     svg += `<line class="${v===0?'base':'grid'}" x1="${ml}" x2="${W-mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${ml-6}" y="${(y+4).toFixed(1)}" text-anchor="end">${v}</text>`; }
   data.forEach((d,i) => { let y = mt+ih; const x = ml+i*bw+gap/2, w = Math.max(1, bw-gap);
-    CATS.forEach(([c,tok]) => { const v = d.c[c]||0; if (!v) return; const h = v/top*ih; y -= h;
+    (TCAT ? [...CATS].sort((p,q) => (q[0]===TCAT) - (p[0]===TCAT)) : CATS).forEach(([c,tok]) => { const v = d.c[c]||0; if (!v) return; const h = v/top*ih; y -= h;   // 고정한 범주는 바닥에 놓아 높이를 비교하기 쉽게
       svg += `<rect class="b" data-c="${c}" data-k="${d.key}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="fill:var(${tok})"><title>${TMODE==='week'?wk(d.key):d.key} · ${catName(c)} ${v}${tr('건','')} (${tr('합계','total')} ${tot[i]}${tr('건','')})</title></rect>`; });
     if (i % every === 0) svg += `<text x="${(ml+i*bw+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${label(d.key,TMODE)}</text>`;
     if (TMODE==='month' && tot[i]) svg += `<text x="${(ml+i*bw+bw/2).toFixed(1)}" y="${(mt+ih-tot[i]/top*ih-4).toFixed(1)}" text-anchor="middle">${tot[i]}</text>`;
@@ -479,10 +485,9 @@ function drawTrend(el){
   const lastK = data.length ? data[data.length-1].key : ''; const range = data.length ? `${data[0].key} ~ ${TMODE==='week'?shiftKey(lastK,'day',6):lastK}` : '';
   el.innerHTML = `<div class="trend-head"><b>${trendName()}<span class="sub">${range}</span></b>
     <span class="ctrls"><span class="seg" role="group" aria-label="${tr('단위','Unit')}"><button type="button" data-mode="day" class="${TMODE==='day'?'on':''}">${tr('일간','Daily')}</button><button type="button" data-mode="week" class="${TMODE==='week'?'on':''}">${tr('주간','Weekly')}</button><button type="button" data-mode="month" class="${TMODE==='month'?'on':''}">${tr('월간','Monthly')}</button></span>
-    <span class="rng"><input type="date" data-r="from" value="${TFROM}" aria-label="${tr('그래프 시작일','Chart from')}">~<input type="date" data-r="to" value="${TTO}" aria-label="${tr('그래프 끝날','Chart to')}">${TFROM||TTO?`<button type="button" data-r="clear">${tr('기간 지우기','Clear')}</button>`:''}</span></span></div>
+    <span class="rng"><button type="button" data-r="open" class="${TFROM||TTO?'on':''}" aria-expanded="${TOPEN}">${TFROM||TTO ? (TFROM?Number(TFROM.slice(5,7))+'.'+Number(TFROM.slice(8,10)):'')+' ~ '+(TTO?Number(TTO.slice(5,7))+'.'+Number(TTO.slice(8,10)):'') : tr('기간','Period')} ▾</button>${TOPEN?`<span class="pop"><label>${tr('부터','From')}<input type="date" data-r="from" value="${TFROM}"></label><label>${tr('까지','To')}<input type="date" data-r="to" value="${TTO}"></label>${TFROM||TTO?`<button type="button" data-r="clear">${tr('기간 지우기','Clear')}</button>`:''}</span>`:''}</span></span></div>
     <div class="chartbox"${TCAT?` data-hl="${TCAT}"`:''}>${data.length ? svg : `<p class="lede">${tr('그릴 자료가 없습니다.','No data to plot.')}</p>`}</div>
-    <div class="legend">${CATS.map(([c,t]) => `<button type="button" data-cat="${c}" class="${TCAT===c?'on':''}" aria-pressed="${TCAT===c}"><i style="background:var(${t})"></i>${catName(c)}<b>${num(data.reduce((a,d)=>a+(d.c[c]||0),0))}</b></button>`).join('')}<span class="tot">${tr('합계 '+num(sum)+'건', 'Total '+num(sum))}</span></div>
-    <p class="hint">${tr('범례에 마우스를 올리거나 누르면 그 범주만 강조됩니다. 막대를 누르면 그 기간의 사건 목록으로 갑니다.','Hover or click a legend item to highlight that category. Click a bar to list the events of that period.')}</p>`;
+    <div class="legend">${CATS.map(([c,t]) => { const n = data.reduce((a,d)=>a+(d.c[c]||0),0); return n ? `<button type="button" data-cat="${c}" class="${TCAT===c?'on':''}" aria-pressed="${TCAT===c}" title="${tr('누르면 이 범주만 강조','Click to highlight')}"><i style="background:var(${t})"></i>${catName(c)}<span class="n">${num(n)}</span></button>` : ''; }).join('')}<span class="tot">${tr('합계 '+num(sum)+'건', 'Total '+num(sum))}</span></div>`;
 }
 function renderTrends(){ ['#trend-main','#trend-stats'].forEach(s => drawTrend($(s))); }
 document.addEventListener('click', ev => {
@@ -492,10 +497,12 @@ document.addEventListener('click', ev => {
     clearAll(); $('#from').value = a; $('#to').value = z; LIMIT = PAGE; OPEN_ID='';
     if ((location.hash||'#events') !== '#events') location.hash = '#events';
     render(); kpis(); setTimeout(() => $('#count').scrollIntoView({block:'start', behavior:'smooth'}), 30); return; }
-  const b = ev.target.closest('.trend button'); if (!b) return;
+  const b = ev.target.closest('.trend button');
+  if (!b) { if (TOPEN && !ev.target.closest('.trend .rng')) { TOPEN = false; renderTrends(); } return; }   // 바깥을 누르면 기간 창을 닫음
   if (b.dataset.mode) TMODE = b.dataset.mode;
   if (b.dataset.cat) TCAT = (TCAT === b.dataset.cat ? '' : b.dataset.cat);
-  if (b.dataset.r === 'clear') { TFROM = ''; TTO = ''; }
+  if (b.dataset.r === 'clear') { TFROM = ''; TTO = ''; TOPEN = false; }
+  if (b.dataset.r === 'open') TOPEN = !TOPEN;
   renderTrends(); });
 document.addEventListener('change', ev => { const i = ev.target.closest('.trend input[data-r]'); if (!i) return;
   if (i.dataset.r === 'from') TFROM = i.value; else TTO = i.value; renderTrends(); });
