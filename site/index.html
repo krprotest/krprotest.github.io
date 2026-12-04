@@ -181,6 +181,12 @@ table.heat td.z{color:transparent}
 .trend .chartbox[data-hl="대결적"] svg rect.b[data-c="대결적"]{fill:var(--c3)!important}
 .trend .chartbox[data-hl="폭력적"] svg rect.b[data-c="폭력적"]{fill:var(--c4)!important}
 .trend .chartbox[data-hl="내부동원"] svg rect.b[data-c="내부동원"]{fill:var(--c5)!important}
+.trend svg .lv,.trend svg .emp{display:none}
+.trend .chartbox[data-hl="담화적"] svg .lv[data-c="담화적"],.trend .chartbox[data-hl="담화적"] svg .emp[data-c="담화적"],.trend .chartbox[data-hl="시위성"] svg .lv[data-c="시위성"],.trend .chartbox[data-hl="시위성"] svg .emp[data-c="시위성"],.trend .chartbox[data-hl="대결적"] svg .lv[data-c="대결적"],.trend .chartbox[data-hl="대결적"] svg .emp[data-c="대결적"],.trend .chartbox[data-hl="폭력적"] svg .lv[data-c="폭력적"],.trend .chartbox[data-hl="폭력적"] svg .emp[data-c="폭력적"],.trend .chartbox[data-hl="내부동원"] svg .lv[data-c="내부동원"],.trend .chartbox[data-hl="내부동원"] svg .emp[data-c="내부동원"]{display:inline}
+.trend .chartbox[data-hl] svg .tl{display:none}
+.trend svg text.lv{fill:var(--fg);font-size:10px}
+.trend svg .emp rect{fill:var(--panel);stroke:var(--line)}
+.trend svg .emp text{fill:var(--muted);font-size:13px;font-family:var(--sans)}
 .trend .legend button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .trend .legend button:hover,.trend .legend button.on{color:var(--fg)}
 .trend .legend button.on{font-weight:600}
@@ -473,12 +479,18 @@ function drawTrend(el){
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${trendName()}">`;
   for (let v=0; v<=top; v+=step){ const y = mt+ih-(v/top)*ih;
     svg += `<line class="${v===0?'base':'grid'}" x1="${ml}" x2="${W-mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${ml-6}" y="${(y+4).toFixed(1)}" text-anchor="end">${v}</text>`; }
+  let lbls = '';   // 범주를 고르면 보이는 막대별 숫자(맨 위에 그리려고 따로 모음)
   data.forEach((d,i) => { let y = mt+ih; const x = ml+i*bw+gap/2, w = Math.max(1, bw-gap);
     (TCAT ? [...CATS].sort((p,q) => (q[0]===TCAT) - (p[0]===TCAT)) : CATS).forEach(([c,tok]) => { const v = d.c[c]||0; if (!v) return; const h = v/top*ih; y -= h;   // 고정한 범주는 바닥에 놓아 높이를 비교하기 쉽게
-      svg += `<rect class="b" data-c="${c}" data-k="${d.key}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="fill:var(${tok})"><title>${TMODE==='week'?wk(d.key):d.key} · ${catName(c)} ${v}${tr('건','')} (${tr('합계','total')} ${tot[i]}${tr('건','')})</title></rect>`; });
+      svg += `<rect class="b" data-c="${c}" data-k="${d.key}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" style="fill:var(${tok})"><title>${TMODE==='week'?wk(d.key):d.key} · ${catName(c)} ${v}${tr('건','')} (${tr('합계','total')} ${tot[i]}${tr('건','')})</title></rect>`;
+      lbls += `<text class="lv" data-c="${c}" x="${(x+w/2).toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle">${v}</text>`; });
     if (i % every === 0) svg += `<text x="${(ml+i*bw+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${label(d.key,TMODE)}</text>`;
-    if (TMODE==='month' && tot[i]) svg += `<text x="${(ml+i*bw+bw/2).toFixed(1)}" y="${(mt+ih-tot[i]/top*ih-4).toFixed(1)}" text-anchor="middle">${tot[i]}</text>`;
+    if (TMODE==='month' && tot[i]) svg += `<text class="tl" x="${(ml+i*bw+bw/2).toFixed(1)}" y="${(mt+ih-tot[i]/top*ih-4).toFixed(1)}" text-anchor="middle">${tot[i]}</text>`;
   });
+  svg += lbls;
+  CATS.forEach(([c]) => { if (data.some(d => d.c[c])) return;   // 이 기간에 0건인 범주를 고르면 가운데에 안내
+    const msg = tr('이 기간에 '+catName(c)+' 사건이 없습니다', 'No '+catName(c).toLowerCase()+' events in this period'), bwid = msg.length*(LANG==='en'?7:13)+28;
+    svg += `<g class="emp" data-c="${c}"><rect x="${(ml+iw/2-bwid/2).toFixed(1)}" y="${(mt+ih/2-18).toFixed(1)}" width="${bwid}" height="32" rx="3"/><text x="${(ml+iw/2).toFixed(1)}" y="${(mt+ih/2+3).toFixed(1)}" text-anchor="middle">${msg}</text></g>`; });
   svg += '</svg>';
   const sum = tot.reduce((a,b)=>a+b, 0);
   const lastK = data.length ? data[data.length-1].key : ''; const range = data.length ? `${data[0].key} ~ ${TMODE==='week'?shiftKey(lastK,'day',6):lastK}` : '';
